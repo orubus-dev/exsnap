@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- exsnap identity: ink black + snap yellow -->
+    <color name="ink">#0F0F0F</color>
+    <color name="ink2">#1A1A1A</color>
+    <color name="ink3">#242424</color>
+    <color name="paper">#F5F5F5</color>
+    <color name="dim">#9A9A9A</color>
+    <color name="accent">#FFFC00</color>
+    <color name="accentInk">#111111</color>
+    <color name="ok">#4CD964</color>
+    <color name="bad">#F23F43</color>
+    <color name="launcherBg">#0F0F0F</color>
+</resources>

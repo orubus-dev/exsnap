@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">exsnap</string>
+    <string name="wordmark">exsnap</string>
+    <string name="offline_banner">no network — the web portal needs it</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- wordmark glyph: a snap-yellow ghost knocked out of ink -->
+    <path
+        android:fillColor="#FFFC00"
+        android:pathData="M54,22 c14,0 22,10 22,24 v10 c4,1 8,3 8,6 c0,4 -6,5 -10,7 c3,5 8,7 13,8 c1,2 0,5 -3,6 c-3,1 -6,2 -8,3 c-1,2 -3,4 -6,3 c-4,-1 -10,-2 -16,-2 c-6,0 -12,1 -16,2 c-3,1 -5,-1 -6,-3 c-2,-1 -5,-2 -8,-3 c-3,-1 -4,-4 -3,-6 c5,-1 10,-3 13,-8 c-4,-2 -10,-3 -10,-7 c0,-3 4,-5 8,-6 v-10 c0,-14 8,-24 22,-24 z" />
+    <path
+        android:fillColor="#0F0F0F"
+        android:pathData="M44,44 a3,4 0 1 0 0.1,0 M64,44 a3,4 0 1 0 0.1,0"
+        android:fillAlpha="1.0" />
+</vector>
