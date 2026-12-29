@@ -2,9 +2,9 @@ package com.orubus.exsnap
 
 import android.app.Activity
 import android.graphics.Color
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
+import android.graphics.Bitmap
+import android.webkit.WebResourceError
+import android.webkit.WebSettings
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -70,7 +70,6 @@ class MainActivity : Activity() {
 
         setContentView(root)
         configure()
-        watchNetwork()
         web.loadUrl("https://www.snapchat.com/")
     }
 
@@ -130,7 +129,7 @@ class MainActivity : Activity() {
     private fun applyUa() {
         web.settings.userAgentString =
             if (Store.desktopMode(this)) desktopUa
-            else WebView(this).settings.userAgentString
+            else WebSettings.getDefaultUserAgent(this)
     }
 
     @Suppress("SetJavaScriptEnabled")
@@ -161,12 +160,24 @@ class MainActivity : Activity() {
         }
 
         web.webViewClient = object : WebViewClient() {
+            // Use the main page's actual load result. ConnectivityManager requires
+            // ACCESS_NETWORK_STATE, which this INTERNET-only app does not request.
+            override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                banner.visibility = View.GONE
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (!request.isForMainFrame) return
+                when (error.errorCode) {
+                    ERROR_HOST_LOOKUP, ERROR_CONNECT, ERROR_TIMEOUT, ERROR_IO -> banner.visibility = View.VISIBLE
+                }
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                val host = request.url.host ?: return false
-                // keep Snapchat surfaces in-house; everything else hands off
-                if (host.endsWith("snapchat.com") || host.endsWith("sc-cdn.net") ||
-                    host.endsWith("snap-dev.net")
-                ) return false
+                val url = request.url
+                if (Portal.accepts(url.scheme, url.host)) return false
+                // Never launch another app for hidden frames or unsupported schemes.
+                if (!request.isForMainFrame || url.scheme !in setOf("http", "https") || url.host.isNullOrBlank()) return true
                 try {
                     startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, request.url))
                 } catch (_: Exception) {}
@@ -179,27 +190,6 @@ class MainActivity : Activity() {
 
     private fun dp(v: Int): Int =
         (v * resources.displayMetrics.density + 0.5f).toInt()
-
-    private fun online(): Boolean {
-        val cm = getSystemService(ConnectivityManager::class.java) ?: return true
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    }
-
-    private fun watchNetwork() {
-        val cm = getSystemService(ConnectivityManager::class.java) ?: return
-        try {
-            cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: Network) {
-                    post { banner.visibility = View.GONE }
-                }
-
-                override fun onLost(network: Network) {
-                    post { banner.visibility = if (online()) View.GONE else View.VISIBLE }
-                }
-            })
-        } catch (_: Exception) {}
-    }
 
     override fun onBackPressed() {
         if (web.canGoBack()) { web.goBack(); return }
